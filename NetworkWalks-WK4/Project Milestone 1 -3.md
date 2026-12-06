@@ -127,9 +127,31 @@ The portal returned an `Incorrect password` message. This indicated that the log
 
 ### 8. Login Request Inspection
 
-I used SQL testing tools and Burp Suite to inspect the login page and its request behavior.
+By typing `admin'` in the username panel and a random password with a different warning would appear.
 
-<img width="600" src="https://github.com/user-attachments/assets/5285818d-2b02-40af-bad5-beeadc4930f8" alt="Login request inspection"/>
+**Warning: mysqli_query(): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ''' at line 1**. 
+
+<img width="600" height="500" alt="image" src="https://github.com/user-attachments/assets/81722045-adcd-4ee5-ac53-245da0398b77" />
+
+This warning indicates that the login portal is likely vulnerable to SQL injection and has raw database error reporting exposed to users.
+
+---
+
+I used a **SQL injection (SQLi) payload** `admin'--` to bypass login authentication without knowing a password.
+
+How it breaks down;
+
+* `admin`: Tells the database to look up the specific user account named "admin".
+
+* `' (Single Quote)`: Breaks out the data context. Adding an extra quote tricks the database into thinking the username string has ended and the rest of the input is executable SQL code.
+
+* `-- (Double Dash)`: Starts the SQL comment. Everything written after `--` on the same line is ignored by the database engine.
+
+At this point entering the `admin'--` even without entering a password allowed me to enter the page where the patients report are.
+
+<img width="600" height="500" alt="image" src="https://github.com/user-attachments/assets/8cc1489b-d815-46e4-8978-d802ca756cb6" />
+
+---
 
 This step helped me examine how the application handled login requests and identify areas for further security assessment.
 
